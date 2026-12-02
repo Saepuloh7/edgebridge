@@ -1,0 +1,5 @@
+*.exe
+nopol-api
+nopol-api-linux-amd64
+*.log
+__pycache__/

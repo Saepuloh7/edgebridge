@@ -4,3 +4,5 @@ edgebridge-linux-amd64
 nopol-api*
 *.log
 __pycache__/
+.env
+*.env

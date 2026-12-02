@@ -1,0 +1,17 @@
+[Unit]
+Description=edgebridge — HTTP lookup gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=middleware
+EnvironmentFile=/etc/edgebridge.env
+ExecStart=/usr/local/bin/edgebridge
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

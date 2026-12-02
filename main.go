@@ -1,5 +1,5 @@
-// nopol-api — HTTP API di atas userbot Telegram (nopol-bridge).
-// Kontrak sama seperti API Pajak/AHU: IP:port publik + header api-key.
+// edgebridge — HTTP lookup gateway dengan autentikasi api-key.
+// Meneruskan lookup ke proses bridge lokal (BRIDGE_URL).
 package main
 
 import (

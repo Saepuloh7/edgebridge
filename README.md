@@ -1,20 +1,20 @@
-# nopol-api
+# edgebridge
 
-HTTP API di atas userbot Telegram (`nopol-bridge`). Pola sama seperti API Pajak/AHU:
-`IP:port` publik + header `api-key`. Statis, tanpa dependensi, satu binary.
+HTTP lookup gateway: `IP:port` publik + header `api-key`, meneruskan request ke
+proses bridge di localhost. Statis, tanpa dependensi, satu binary.
 
 ## Kontrak
 
 | Method | Path | Keterangan |
 |---|---|---|
-| GET | `/api/v1/kendaraan/nopol?value=AD1337AD` | nopol |
-| GET | `/api/v1/kendaraan/noka?value=<rangka>` | nomor rangka |
-| GET | `/api/v1/kendaraan/nosin?value=<mesin>` | nomor mesin |
-| GET | `/api/v1/kendaraan/nik?value=<16 digit>` | NIK pemilik |
-| GET | `/api/v1/kendaraan/nama?value=<nama>` | nama pemilik |
+| GET | `/api/v1/kendaraan/nopol?value=AD1337AD` | lookup A |
+| GET | `/api/v1/kendaraan/noka?value=<rangka>` | lookup B |
+| GET | `/api/v1/kendaraan/nosin?value=<mesin>` | lookup C |
+| GET | `/api/v1/kendaraan/nik?value=<16 digit>` | lookup D |
+| GET | `/api/v1/kendaraan/nama?value=<nama>` | lookup E |
 | POST | `/api/v1/kendaraan/search` | body `{"nopol"\|"noka"\|"nosin"\|"nik"\|"nama": "..."}` |
 | GET | `/health/live` | proses hidup |
-| GET | `/health/ready` | bridge Telegram hidup |
+| GET | `/health/ready` | bridge hidup |
 
 Auth: header `api-key` atau `X-API-Key`. 401 tanpa key, 400 parameter salah, 504 bridge tidak terjangkau.
 
@@ -29,19 +29,19 @@ LISTEN=0.0.0.0:8001
 ## Deploy
 
 ```bash
-install -m755 nopol-api-linux-amd64 /usr/local/bin/nopol-api
-cat >/etc/nopol-api.env <<'EOF'
+install -m755 edgebridge-linux-amd64 /usr/local/bin/edgebridge
+cat >/etc/edgebridge.env <<'EOF'
 API_KEYS=<ganti>
 BRIDGE_URL=http://127.0.0.1:8765
 LISTEN=0.0.0.0:8001
 EOF
-chmod 600 /etc/nopol-api.env
-install -m644 nopol-api.service /etc/systemd/system/
-systemctl daemon-reload && systemctl enable --now nopol-api
+chmod 600 /etc/edgebridge.env
+install -m644 edgebridge.service /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now edgebridge
 ```
 
-Prasyarat di host yang sama: `nopol-bridge` jalan (`nohup python3 nopolbot.py`, 127.0.0.1:8765)
-beserta `nopol_session.session` dan `TG_API_ID`/`TG_API_HASH`. Port 8765 jangan diekspos.
+Prasyarat di host yang sama: proses bridge mendengarkan `127.0.0.1:8765`.
+Port itu tidak boleh diekspos ke publik.
 
 ## Uji
 
@@ -51,11 +51,9 @@ curl -s -H 'api-key: <key>' 'localhost:8001/api/v1/kendaraan/nopol?value=AD1337A
 curl -s -o /dev/null -w '%{http_code}\n' 'localhost:8001/api/v1/kendaraan/nopol?value=X'   # 401
 ```
 
-Postman: Environment baru `Kendaraan API - <ip>` → `baseUrl=http://<ip>:8001`, `apiKey=<key>`;
-request pakai header `api-key: {{apiKey}}`.
+Klien: `baseUrl=http://<ip>:8001`, header `api-key: <key>`.
 
 ## Batas
 
-- Antrean serial di bridge: satu request per waktu, balasan bot tanpa ID korelasi.
+- Bridge memproses serial: satu request per waktu, balasan tanpa ID korelasi.
 - Timeout klien 75s (bridge default 60s).
-- Userbot = akun pribadi di luar Telegram Bot API resmi.

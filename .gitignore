@@ -1,5 +1,6 @@
 *.exe
-nopol-api
-nopol-api-linux-amd64
+edgebridge
+edgebridge-linux-amd64
+nopol-api*
 *.log
 __pycache__/
